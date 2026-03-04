@@ -1,0 +1,81 @@
+# =============================================================================
+# VaxLedger — Hyperledger Fabric Crypto Configuration
+# =============================================================================
+# This file defines all organizations, their peers, orderers, and users.
+# The cryptogen tool uses this to generate MSP material (certs, keys) for
+# every participant in the VaxLedger network.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# OrdererOrgs — The organization that runs the ordering service
+# -----------------------------------------------------------------------------
+OrdererOrgs:
+  - Name: Orderer
+    Domain: vaxledger.health.in
+    Specs:
+      - Hostname: orderer
+
+# -----------------------------------------------------------------------------
+# PeerOrgs — All participant organizations in the supply chain
+# -----------------------------------------------------------------------------
+PeerOrgs:
+
+  # ---------------------------------------------------------------------------
+  # Org1: VaxManufacturer
+  # Role: Creates vaccine batches, initiates supply chain on-chain
+  # ---------------------------------------------------------------------------
+  - Name: VaxManufacturer
+    Domain: manufacturer.vaxledger.health.in
+    EnableNodeOUs: true          # Enables peer/admin/client role separation
+    Template:
+      Count: 2                   # 2 peers for redundancy
+    Users:
+      Count: 2                   # Admin + BatchOfficer
+
+  # ---------------------------------------------------------------------------
+  # Org2: CentralDistributor
+  # Role: Central government body receiving from manufacturer
+  # ---------------------------------------------------------------------------
+  - Name: CentralDistributor
+    Domain: central.vaxledger.health.in
+    EnableNodeOUs: true
+    Template:
+      Count: 2
+    Users:
+      Count: 2                   # Admin + DistributionOfficer
+
+  # ---------------------------------------------------------------------------
+  # Org3: StateDistributor
+  # Role: State-level distributor handling regional allocation
+  # ---------------------------------------------------------------------------
+  - Name: StateDistributor
+    Domain: state.vaxledger.health.in
+    EnableNodeOUs: true
+    Template:
+      Count: 2
+    Users:
+      Count: 2                   # Admin + StateOfficer
+
+  # ---------------------------------------------------------------------------
+  # Org4: RuralClinic
+  # Role: End point — receives and administers vaccines to patients
+  # ---------------------------------------------------------------------------
+  - Name: RuralClinic
+    Domain: clinic.vaxledger.health.in
+    EnableNodeOUs: true
+    Template:
+      Count: 2
+    Users:
+      Count: 3                   # Admin + ClinicWorker + Auditor
+
+  # ---------------------------------------------------------------------------
+  # Org5: Regulator
+  # Role: Read-only audit access — government regulator / NGO
+  # ---------------------------------------------------------------------------
+  - Name: Regulator
+    Domain: regulator.vaxledger.health.in
+    EnableNodeOUs: true
+    Template:
+      Count: 1                   # Single peer (read-only audit node)
+    Users:
+      Count: 2                   # Admin + AuditOfficer

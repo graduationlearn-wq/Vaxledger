@@ -1,0 +1,246 @@
+# =============================================================================
+# VaxLedger — Channel & Consortium Configuration
+# =============================================================================
+
+Organizations:
+
+  - &OrdererOrg
+    Name: OrdererMSP
+    ID: OrdererMSP
+    MSPDir: crypto-config/ordererOrganizations/vaxledger.health.in/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('OrdererMSP.admin')"
+
+  - &VaxManufacturer
+    Name: VaxManufacturerMSP
+    ID: VaxManufacturerMSP
+    MSPDir: crypto-config/peerOrganizations/manufacturer.vaxledger.health.in/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('VaxManufacturerMSP.admin', 'VaxManufacturerMSP.peer', 'VaxManufacturerMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('VaxManufacturerMSP.admin', 'VaxManufacturerMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('VaxManufacturerMSP.admin')"
+    AnchorPeers:
+      - Host: peer0.manufacturer.vaxledger.health.in
+        Port: 7051
+
+  - &CentralDistributor
+    Name: CentralDistributorMSP
+    ID: CentralDistributorMSP
+    MSPDir: crypto-config/peerOrganizations/central.vaxledger.health.in/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('CentralDistributorMSP.admin', 'CentralDistributorMSP.peer', 'CentralDistributorMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('CentralDistributorMSP.admin', 'CentralDistributorMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('CentralDistributorMSP.admin')"
+    AnchorPeers:
+      - Host: peer0.central.vaxledger.health.in
+        Port: 8051
+
+  - &StateDistributor
+    Name: StateDistributorMSP
+    ID: StateDistributorMSP
+    MSPDir: crypto-config/peerOrganizations/state.vaxledger.health.in/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('StateDistributorMSP.admin', 'StateDistributorMSP.peer', 'StateDistributorMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('StateDistributorMSP.admin', 'StateDistributorMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('StateDistributorMSP.admin')"
+    AnchorPeers:
+      - Host: peer0.state.vaxledger.health.in
+        Port: 9051
+
+  - &RuralClinic
+    Name: RuralClinicMSP
+    ID: RuralClinicMSP
+    MSPDir: crypto-config/peerOrganizations/clinic.vaxledger.health.in/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('RuralClinicMSP.admin', 'RuralClinicMSP.peer', 'RuralClinicMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('RuralClinicMSP.admin', 'RuralClinicMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('RuralClinicMSP.admin')"
+    AnchorPeers:
+      - Host: peer0.clinic.vaxledger.health.in
+        Port: 10051
+
+  - &Regulator
+    Name: RegulatorMSP
+    ID: RegulatorMSP
+    MSPDir: crypto-config/peerOrganizations/regulator.vaxledger.health.in/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('RegulatorMSP.admin', 'RegulatorMSP.peer', 'RegulatorMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('RegulatorMSP.admin')"
+      Admins:
+        Type: Signature
+        Rule: "OR('RegulatorMSP.admin')"
+    AnchorPeers:
+      - Host: peer0.regulator.vaxledger.health.in
+        Port: 11051
+
+# -----------------------------------------------------------------------------
+# Capabilities
+# -----------------------------------------------------------------------------
+Capabilities:
+  Channel: &ChannelCapabilities
+    V2_0: true
+  Orderer: &OrdererCapabilities
+    V2_0: true
+  Application: &ApplicationCapabilities
+    V2_0: true
+
+# -----------------------------------------------------------------------------
+# Orderer Configuration
+# -----------------------------------------------------------------------------
+Orderer: &OrdererDefaults
+  OrdererType: etcdraft
+  Addresses:
+    - orderer.vaxledger.health.in:7050
+  EtcdRaft:
+    Consenters:
+      - Host: orderer.vaxledger.health.in
+        Port: 7050
+        ClientTLSCert: crypto-config/ordererOrganizations/vaxledger.health.in/orderers/orderer.vaxledger.health.in/tls/server.crt
+        ServerTLSCert: crypto-config/ordererOrganizations/vaxledger.health.in/orderers/orderer.vaxledger.health.in/tls/server.crt
+  BatchTimeout: 2s
+  BatchSize:
+    MaxMessageCount: 10
+    AbsoluteMaxBytes: 99 MB
+    PreferredMaxBytes: 512 KB
+  Organizations:
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    BlockValidation:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+  Capabilities:
+    <<: *OrdererCapabilities
+
+# -----------------------------------------------------------------------------
+# Application Defaults
+# -----------------------------------------------------------------------------
+Application: &ApplicationDefaults
+  Organizations:
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+  Capabilities:
+    <<: *ApplicationCapabilities
+
+# -----------------------------------------------------------------------------
+# Channel Defaults
+# -----------------------------------------------------------------------------
+Channel: &ChannelDefaults
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+  Capabilities:
+    <<: *ChannelCapabilities
+
+# -----------------------------------------------------------------------------
+# Profiles — One per channel
+# -----------------------------------------------------------------------------
+Profiles:
+
+  # Genesis block for the entire network
+  VaxLedgerGenesis:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortiums:
+      VaxLedgerConsortium:
+        Organizations:
+          - *VaxManufacturer
+          - *CentralDistributor
+          - *StateDistributor
+          - *RuralClinic
+          - *Regulator
+
+  # Channel 1: Manufacturer <-> Central Distributor
+  ManufacturerDistributorChannel:
+    Consortium: VaxLedgerConsortium
+    <<: *ChannelDefaults
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *VaxManufacturer
+        - *CentralDistributor
+
+  # Channel 2: Distributor <-> State <-> Clinic (last-mile)
+  DistributorClinicChannel:
+    Consortium: VaxLedgerConsortium
+    <<: *ChannelDefaults
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *CentralDistributor
+        - *StateDistributor
+        - *RuralClinic
+
+  # Channel 3: Audit channel (read-only for Regulator)
+  AuditChannel:
+    Consortium: VaxLedgerConsortium
+    <<: *ChannelDefaults
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *VaxManufacturer
+        - *CentralDistributor
+        - *StateDistributor
+        - *RuralClinic
+        - *Regulator
