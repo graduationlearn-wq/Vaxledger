@@ -1,4 +1,4 @@
-# 💉 VaccineChain — Blockchain-Based Vaccine Supply Chain for Rural India
+# 💉 Vaxledger — Blockchain-Based Vaccine Supply Chain for Rural India
 
 ![Hyperledger Fabric](https://img.shields.io/badge/Hyperledger_Fabric-2.x-blue?style=for-the-badge&logo=hyperledger)
 ![Java](https://img.shields.io/badge/Chaincode-Java-orange?style=for-the-badge&logo=java)
